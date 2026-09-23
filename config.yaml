@@ -1,0 +1,54 @@
+# Providers: every downstream model the gateway is allowed to dispatch to.
+# api_key_env names an environment variable -- never put a literal key here.
+providers:
+  - name: fast-chat
+    model: kimi-k2.5
+    base_url: https://api.moonshot.ai/v1
+    api_key_env: MOONSHOT_API_KEY
+    price_per_mtok: 0.60
+
+  - name: deep-code
+    model: claude-opus-4-6
+    base_url: https://api.anthropic.com/v1
+    api_key_env: ANTHROPIC_API_KEY
+    price_per_mtok: 15.00
+
+  - name: local
+    model: qwen2.5-7b-instruct
+    base_url: http://localhost:11434/v1
+    api_key_env: LOCAL_API_KEY
+    price_per_mtok: 0.0
+
+# Routes: plain-English descriptions of the kind of work you PREFER each
+# provider to handle. These are declarations of taste, not difficulty scores.
+routes:
+  - name: conversation
+    provider: fast-chat
+    description: >
+      Open ended conversation, chit chat, brainstorming ideas, summarising a
+      discussion or meeting notes, answering general knowledge questions,
+      rewriting or rephrasing text, naming things, giving casual advice.
+
+  - name: agentic
+    provider: fast-chat
+    description: >
+      Multi step tool use, calling an API, reading or writing files, running a
+      shell command, orchestrating a workflow, planning a sequence of steps,
+      fetching a URL, retrying a failed step, scraping data.
+
+  - name: code
+    provider: deep-code
+    description: >
+      Writing, refactoring or reviewing source code, functions, classes and
+      modules, debugging a stack trace or exception, designing an API,
+      writing unit tests, explaining a diff, fixing a bug, adding a decorator.
+
+  - name: reasoning
+    provider: deep-code
+    description: >
+      Careful step by step reasoning, mathematics, arithmetic, proving a
+      theorem, deriving a formula, algorithm design and complexity, analysing
+      trade offs, logic puzzles, root cause analysis of a system failure.
+
+default_route: conversation
+min_score: 0.05
