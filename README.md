@@ -1,4 +1,4 @@
-# preference-aligned-llm-router
+# Preference-aligned LLM router
 
 An OpenAI-compatible gateway that picks the downstream model per request, based
 on **preferences you declare in plain English** rather than on a cost tier or a
@@ -44,24 +44,7 @@ favour of the policy.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    A["Agent / app<br/>(OpenAI-compatible client)"] -->|"POST /v1/chat/completions"| B["gateway.py<br/>FastAPI, port 12000"]
-    B --> C["matcher.py<br/>prompt_from_messages()"]
-    C --> D{"PreferenceMatcher<br/>score prompt vs each<br/>route description"}
-    P["config.yaml<br/>providers + plain-English routes"] -->|"load_config()"| E["config.py<br/>validate &amp; type"]
-    E --> D
-    D -->|"best score &lt; min_score"| F["default route"]
-    D -->|"best score &ge; min_score"| G["winning route"]
-    F --> H["resolve provider"]
-    G --> H
-    H -->|"rewrite model field,<br/>inject key from env"| I["_forward() via httpx"]
-    I --> J["fast-chat<br/>(conversation, agentic)"]
-    I --> K["deep-code<br/>(code, reasoning)"]
-    I --> L["local<br/>(self-hosted)"]
-    D -.->|"ranked scores"| M["trace.py<br/>TraceLog &rarr; traces/decisions.jsonl"]
-    M -.->|"GET /v1/traces"| A
-```
+![Preference-aligned LLM router · Architecture and data flow](docs/architecture.svg)
 
 Two scorers are provided. `LexicalScorer` (the default) is idf-weighted cosine
 similarity over stemmed bags of words — deterministic, offline, and good enough
@@ -90,14 +73,14 @@ traffic onto the fallback route.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 Offline demo — no keys, no network:
 
 ```bash
 python demo.py
-pytest -q
+python -m pytest -q
 ```
 
 Run the gateway:
